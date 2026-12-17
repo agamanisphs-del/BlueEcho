@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlueEcho — Marine Pollution Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px 24px 42px;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+      color: #f8fafc;
+      background-color: #052633;
+      background-image:
+        linear-gradient(180deg, rgba(5, 36, 48, 0.52) 0%, rgba(4, 24, 34, 0.72) 100%),
+        url('https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?auto=format&fit=crop&w=1920&q=85'),
+        url('https://images.unsplash.com/photo-1505118380757-911f20565aa5?auto=format&fit=crop&w=1920&q=85');
+      background-position: center;
+      background-size: cover;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    .brand-bar {
+      max-width: 1280px;
+      margin: 0 auto 12px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(6, 38, 62, 0.90) 0%, rgba(10, 56, 82, 0.88) 50%, rgba(6, 38, 62, 0.90) 100%);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(8, 47, 73, 0.75);
+      border: 1px solid rgba(103, 232, 249, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1280px;
+      margin: 0 auto 18px;
+    }
+
+    .btn-back {
+      background: #facc15;
+      color: #090d16;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-back:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto;
+    }
+
+    .nav-tab {
+      background: rgba(7, 26, 44, 0.86);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.16s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(14, 165, 233, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #0284c7, #14b8a6);
+      color: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 20px rgba(20, 184, 166, 0.55);
+    }
+
+    .page-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Hero + 4-Card Control Center */
+    .hero-banner {
+      text-align: center;
+      padding: 24px 16px 26px;
+      margin-bottom: 12px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #67e8f9;
+      background: rgba(8, 47, 73, 0.78);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .hero-banner h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4.2vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-banner p {
+      margin: 8px auto 0;
+      max-width: 640px;
+      font-size: 1rem;
+      color: #e2e8f0;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 18px;
+    }
+
+    .menu-card {
+      background: linear-gradient(165deg, rgba(11, 44, 58, 0.88) 0%, rgba(7, 25, 38, 0.94) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 250px;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px);
+      border-color: #2dd4bf;
+      box-shadow: 0 16px 34px rgba(20, 184, 166, 0.26);
+    }
+
+    .menu-icon {
+      font-size: 1.95rem;
+      margin-bottom: 10px;
+    }
+
+    .menu-card h4 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .menu-card p {
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .menu-cta {
+      background: #00e5c3;
+      color: #042024;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(0, 229, 195, 0.45);
+    }
+
+    .header-panel {
+      background: rgba(9, 25, 42, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .header-panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    select, input[type="number"], input[type="file"] {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    input[type="file"] {
+      background: rgba(9, 21, 35, 0.92);
+      color: #e2e8f0;
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    .btn-neon-green {
+      background: linear-gradient(135deg, #10b981, #22c55e);
+      color: #04130b;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-neon-green:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.72);
+    }
+
+    .mode-pill {
+      background: rgba(10, 28, 46, 0.9);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill.active {
+      background: linear-gradient(135deg, #06b6d4, #14b8a6);
+      color: #04131c;
+      border-color: #99f6e4;
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.65);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .prediction-stack,
+    .insights-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .impact-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .impact-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .impact-card {
+      background: rgba(12, 29, 44, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-left: 3px solid #facc15;
+      border-radius: 12px;
+      padding: 16px 18px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+
+    .impact-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .impact-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .explained-card {
+      background: rgba(9, 25, 41, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-left: 3px solid #facc15;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      text-align: center;
+    }
+
+    .explained-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .panel {
+      background: rgba(10, 25, 41, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .panel.neon-frame {
+      border-color: rgba(34, 211, 238, 0.5);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.18);
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      text-align: center;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+
+    .geomap-wrapper {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      height: 320px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: #e8eef2;
+    }
+
+    .geomap-wrapper.wide-map {
+      height: 390px;
+    }
+
+    .map-canvas {
+      position: relative;
+      flex: 1 1 auto;
+      height: 100%;
+    }
+
+    #analysisMap, #predictionMap {
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-layer-box {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      line-height: 1.65;
+      text-align: left;
+    }
+
+    .map-layer-box label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .map-colorbar {
+      width: 34px;
+      background: #f8fafc;
+      border-left: 1px solid rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .colorbar-track {
+      width: 11px;
+      flex: 1;
+      margin: 4px 0;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        #facc15 0%,
+        #4ade80 28%,
+        #14b8a6 52%,
+        #3b82f6 76%,
+        #4c1d95 100%
+      );
+      border: 1px solid rgba(15, 23, 42, 0.16);
+    }
+
+    .leaflet-tooltip.blueecho-tooltip {
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .leaflet-tooltip-top.blueecho-tooltip::before {
+      border-top-color: rgba(15, 23, 42, 0.95);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .left-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .media-stage {
+      position: relative;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 14, 25, 0.78);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .media-stage p {
+      margin: 6px auto;
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+    }
+
+    img.result-img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .detect-overlay-card {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(103, 232, 249, 0.55);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.5;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #04101c;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .video-frame iframe,
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .status-note {
+      margin: 10px auto 0;
+      max-width: 780px;
+      font-size: 0.86rem;
+      color: #67e8f9;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .center-copy {
+      margin: 0 auto 12px;
+      max-width: 720px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
+    ul.clean-list {
+      list-style-position: inside;
+      padding-left: 0;
+      margin: 8px auto 0;
+      max-width: 720px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="brand-bar">
+    <div class="brand-title">🌊 BlueEcho — Marine Pollution Intelligence</div>
+    <div class="brand-tag">BlueEcho AI Telemetry Suite</div>
+  </div>
+
+  <div class="top-nav">
+    <button class="btn-back" onclick="showTab('home')">← Back to Dashboard</button>
+    <div class="nav-tabs">
+      <button id="btn-analysis" class="nav-tab active" onclick="showTab('analysis')">📊 Analysis</button>
+      <button id="btn-detection" class="nav-tab" onclick="showTab('detection')">🔍 Detection</button>
+      <button id="btn-prediction" class="nav-tab" onclick="showTab('prediction')">📈 Prediction</button>
+      <button id="btn-insights" class="nav-tab" onclick="showTab('insights')">💡 AI Insights</button>
+    </div>
+    <div style="width: 130px;"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- HOME / CONTROL CENTER -->
+    <div id="tab-home" class="hidden">
+      <div class="hero-banner">
+        <div class="hero-pill">BlueEcho Ocean Telemetry</div>
+        <h1>BlueEcho</h1>
+        <p>BlueEcho AI Control Center for Marine Intelligence</p>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-card" onclick="showTab('analysis')">
+          <div>
+            <div class="menu-icon">📊</div>
+            <h4>BlueEcho Pollution Analysis</h4>
+            <p>Analyze pollution severity trends and geospatial heatmaps.</p>
+          </div>
+          <button type="button" class="menu-cta">Open Analysis</button>
+        </div>
+
+        <div class="menu-card" onclick="showTab('detection')">
+          <div>
+            <div class="menu-icon">🔍</div>
+            <h4>BlueEcho AI Detection</h4>
+            <p>Detect plastics and oil spills using YOLOv8-based vision models.</p>
+          </div>
+          <button type="button" class="menu-cta">Run Detection</button>
+        </div>
+
+        <div class="menu-card" onclick="showTab('prediction')">
+          <div>
+            <div class="menu-icon">📈</div>
+            <h4>BlueEcho Spread Prediction</h4>
+            <p>Predict pollution spread patterns across marine zones.</p>
+          </div>
+          <button type="button" class="menu-cta">View Prediction</button>
+        </div>
+
+        <div class="menu-card" onclick="showTab('insights')">
+          <div>
+            <div class="menu-icon">🧠</div>
+            <h4>BlueEcho AI Insights</h4>
+            <p>Environmental impact analysis &amp; mitigation recommendations.</p>
+          </div>
+          <button type="button" class="menu-cta">Explore Insights</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYSIS TAB -->
+    <div id="tab-analysis">
+      <div class="header-panel">
+        <h2>BlueEcho Pollution Severity Analysis</h2>
+        <div class="filter-row">
+          <select id="regionSelect" onchange="updateAnalysisView()">
+            <option value="All">Indian Ocean (All Regions)</option>
+            <option value="Bay of Bengal">Bay of Bengal</option>
+            <option value="Arabian Sea">Arabian Sea</option>
+            <option value="Indian Ocean South">Indian Ocean South</option>
+          </select>
+          <select id="yearSelect" onchange="updateAnalysisView()">
+            <option value="2026" selected>2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+            <option value="2020">2020</option>
+            <option value="2019">2019</option>
+          </select>
+          <button class="btn-neon-green" onclick="updateAnalysisView()">Generate Analysis</button>
+        </div>
+        <div id="analysisCaption" class="status-note">
+          BlueEcho Regional Monitor — Hover or click any grid cell or basin pin to inspect severity metrics.
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <h3>BlueEcho Severity Trend</h3>
+          <div class="chart-box">
+            <canvas id="severityChart"></canvas>
+          </div>
+          <div class="status-note">BlueEcho multi-year severity trajectory across Indian Ocean sub-basins</div>
+        </div>
+
+        <div class="panel">
+          <h3>BlueEcho Pollution Heatmap</h3>
+          <div class="geomap-wrapper">
+            <div class="map-canvas">
+              <div id="analysisMap"></div>
+              <div class="map-layer-box">
+                <label>
+                  <input type="checkbox" id="toggleHeatmapLayer" checked onchange="toggleMapLayers()" />
+                  Pollution Heatmap
+                </label>
+                <label>
+                  <input type="checkbox" id="toggleMarkersLayer" checked onchange="toggleMapLayers()" />
+                  Severity Markers
+                </label>
+              </div>
+            </div>
+            <div class="map-colorbar" title="Severity Scale">
+              <span>High</span>
+              <div class="colorbar-track"></div>
+              <span>Low</span>
+            </div>
+          </div>
+          <div class="status-note">BlueEcho Geomap — Hover over any marker cell to inspect live severity &amp; coordinates</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETECTION TAB -->
+    <div id="tab-detection" class="hidden">
+      <div class="header-panel">
+        <h2>BlueEcho AI-Powered Marine Pollution Detection</h2>
+        <form id="detectForm">
+          <div class="controls-row">
+            <div class="left-controls">
+              <button type="button" id="pillPlastic" class="mode-pill active" onclick="setDetectionMode('Plastic Detection')">
+                🧴 Plastic Detection
+              </button>
+              <button type="button" id="pillOil" class="mode-pill" onclick="setDetectionMode('Oil Spill Segmentation')">
+                💧 Oil Spill Segmentation
+              </button>
+              <input type="file" id="imageInput" accept="image/*" required />
+            </div>
+            <button type="submit" class="btn-neon-green">RUN DETECTION</button>
+          </div>
+        </form>
+        <div id="detectStatus" class="status-note">
+          BlueEcho Mode: Plastic Detection — Upload an image and click RUN DETECTION.
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <h3>BlueEcho Original Image</h3>
+          <div class="media-stage">
+            <img id="originalPreview" class="result-img" alt="Original Image" />
+            <p id="originalPlaceholder">No image selected yet.</p>
+          </div>
+          <div class="status-note">BlueEcho Source Frame prior to YOLOv8 inference</div>
+        </div>
+
+        <div class="panel neon-frame">
+          <h3>BlueEcho Detected Output</h3>
+          <div class="media-stage">
+            <img id="detectPreview" class="result-img" alt="Detection Output" />
+            <p id="detectPlaceholder">Run detection to view annotated output.</p>
+            <div id="detectOverlayCard" class="detect-overlay-card hidden"></div>
+            <div id="detectCaption" class="status-note"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREDICTION TAB -->
+    <div id="tab-prediction" class="prediction-stack hidden">
+      <div class="header-panel" style="margin-bottom: 0;">
+        <h2>BlueEcho Pollution Spread Prediction</h2>
+        <div class="filter-row">
+          <select id="horizonSelect" onchange="runPrediction()">
+            <option value="3">3-Day Drift (Short Term)</option>
+            <option value="7" selected>7-Day Drift (Standard)</option>
+            <option value="14">14-Day Drift (Extended)</option>
+            <option value="21">21-Day Drift (Monsoon Shift)</option>
+            <option value="30">30-Day Drift (Monthly)</option>
+          </select>
+          <button id="predictBtn" class="btn-neon-green" onclick="runPrediction()">Generate Prediction</button>
+        </div>
+        <p id="predictionSummary" class="status-note">
+          BlueEcho Forecast — Select a drift window and click Generate Prediction to inspect spatial spread.
+        </p>
+      </div>
+
+      <div class="panel neon-frame">
+        <h3>BlueEcho Predicted Spread Geomap</h3>
+        <div class="geomap-wrapper wide-map">
+          <div class="map-canvas">
+            <div id="predictionMap"></div>
+          </div>
+          <div class="map-colorbar" title="Spread Scale">
+            <span>High</span>
+            <div class="colorbar-track"></div>
+            <span>Low</span>
+          </div>
+        </div>
+        <div id="predictionMapCaption" class="status-note">
+          BlueEcho Geomap — Hover over any circle cell to inspect latitude, longitude, and forecasted spread score
+        </div>
+      </div>
+    </div>
+
+    <!-- AI INSIGHTS TAB -->
+    <div id="tab-insights" class="hidden">
+      <div class="insights-stack">
+        <div class="impact-strip">
+          <div class="impact-card">
+            <h4>BlueEcho Oil Spill Impact</h4>
+            <p>Oil spills introduce toxic hydrocarbons that poison marine ecosystems and coat coastal habitats.</p>
+          </div>
+          <div class="impact-card">
+            <h4>BlueEcho Plastic Pollution Impact</h4>
+            <p>Plastic ingestion and microplastics cause long-term biodiversity loss and food-chain accumulation.</p>
+          </div>
+          <div class="impact-card">
+            <h4>BlueEcho Long-Term Consequences</h4>
+            <p>Marine pollution weakens climate resilience, fisheries productivity, and ocean health.</p>
+          </div>
+        </div>
+
+        <div class="explained-card">
+          <h3>BlueEcho Marine Pollution Explained</h3>
+          <form id="videoForm" class="controls-row">
+            <input type="file" id="videoInput" accept="video/mp4,video/*" required />
+            <button type="submit" class="btn-neon-green">Upload Custom Video</button>
+          </form>
+
+          <div class="video-frame">
+            <iframe
+              id="ytEmbed"
+              src="https://www.youtube.com/embed/8MXJC_518Yc"
+              title="Sea Pollution | Ocean Pollution for Kids | Plastic Ocean Facts"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+            <video id="awarenessVideo" class="hidden" controls></video>
+          </div>
+
+          <div id="videoCaption" class="status-note">
+            BlueEcho Media — Sea Pollution | Ocean Pollution for Kids (LearningMole) — or upload your own .mp4 above
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>BlueEcho Explainable AI &amp; Regional Mitigation</h3>
+          <p id="xaiText" class="center-copy">Run detection or spatial prediction to view clear BlueEcho model explanations.</p>
+          <ul id="mitigationList" class="clean-list">
+            <li>Loading regional mitigation actions...</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let severityChartInstance = null;
+    let analysisMap = null;
+    let predictionMap = null;
+    let analysisGridLayer = null;
+    let analysisMarkersLayer = null;
+    let predictionGridLayer = null;
+    let predictionMarkersLayer = null;
+    let baseRegions = [];
+    let detectionMode = "Plastic Detection";
+    let detectionHeatmapBoost = 0;
+
+    const years = ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"];
+    const LIGHT_MAP_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+    const LIGHT_MAP_ATTR = "Tiles &copy; Esri | BlueEcho";
+
+    const DEFAULT_REGIONS = [
+      {
+        region: "Bay of Bengal",
+        lat: 14.5,
+        lon: 87.0,
+        severity_index: 78,
+        predicted_spread: 82,
+        mitigation: "Deploy river-mouth floating plastic booms and expand coastal waste interception."
+      },
+      {
+        region: "Arabian Sea",
+        lat: 16.0,
+        lon: 66.5,
+        severity_index: 69,
+        predicted_spread: 73,
+        mitigation: "Increase shipping-lane spill surveillance and pre-stage containment skimmers."
+      },
+      {
+        region: "Indian Ocean South",
+        lat: 7.5,
+        lon: 77.0,
+        severity_index: 58,
+        predicted_spread: 62,
+        mitigation: "Monitor gyre drift corridors and coordinate port-level cleanup patrols."
+      }
+    ];
+
+    function normalizeRegions(payload) {
+      if (Array.isArray(payload) && payload.length) {
+        return payload.map((item, idx) => {
+          const fallback = DEFAULT_REGIONS[idx % DEFAULT_REGIONS.length];
+          return {
+            region: item.region || item.name || fallback.region,
+            lat: Number(item.lat ?? fallback.lat),
+            lon: Number(item.lon ?? item.lng ?? fallback.lon),
+            severity_index: Number(item.severity_index ?? item.severity ?? fallback.severity_index),
+            predicted_spread: Number(item.predicted_spread ?? item.severity_index ?? fallback.predicted_spread),
+            mitigation: item.mitigation || fallback.mitigation
+          };
+        });
+      }
+
+      if (payload && typeof payload === "object") {
+        const listCandidate = Array.isArray(payload.regions)
+          ? payload.regions
+          : Array.isArray(payload.data)
+            ? payload.data
+            : null;
+        if (listCandidate && listCandidate.length) {
+          return normalizeRegions(listCandidate);
+        }
+      }
+
+      return DEFAULT_REGIONS;
+    }
+
+    function showTab(name) {
+      ["home", "analysis", "detection", "prediction", "insights"].forEach(tab => {
+        const el = document.getElementById("tab-" + tab);
+        if (el) el.classList.toggle("hidden", tab !== name);
+        const btn = document.getElementById("btn-" + tab);
+        if (btn) btn.classList.toggle("active", tab === name);
+      });
+
+      if (name === "analysis" && analysisMap) {
+        setTimeout(() => analysisMap.invalidateSize(), 60);
+      }
+      if (name === "prediction" && predictionMap) {
+        setTimeout(() => predictionMap.invalidateSize(), 60);
+      }
+    }
+
+    function setDetectionMode(mode) {
+      detectionMode = mode;
+      document.getElementById("pillPlastic").classList.toggle("active", mode === "Plastic Detection");
+      document.getElementById("pillOil").classList.toggle("active", mode === "Oil Spill Segmentation");
+      const modeShift = mode === "Oil Spill Segmentation" ? 4 : 0;
+      document.getElementById("detectStatus").innerText =
+        `BlueEcho Mode: ${detectionMode} — Select an image and click RUN DETECTION.`;
+      if (analysisMap && baseRegions.length) {
+        updateAnalysisView(modeShift);
+      }
+    }
+
+    function viridisColor(t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      const stops = [
+        { pos: 0.0, rgb: [76, 29, 149] },
+        { pos: 0.28, rgb: [59, 130, 246] },
+        { pos: 0.55, rgb: [20, 184, 166] },
+        { pos: 0.8, rgb: [74, 222, 128] },
+        { pos: 1.0, rgb: [250, 204, 21] }
+      ];
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i];
+        const b = stops[i + 1];
+        if (clamped >= a.pos && clamped <= b.pos) {
+          const ratio = (clamped - a.pos) / (b.pos - a.pos || 1);
+          const r = Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * ratio);
+          const g = Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * ratio);
+          const bl = Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * ratio);
+          return `rgb(${r}, ${g}, ${bl})`;
+        }
+      }
+      return "rgb(250, 204, 21)";
+    }
+
+    function nearestRegionName(lat, lon, regions) {
+      let best = regions[0] || DEFAULT_REGIONS[0];
+      let bestDist = Infinity;
+      regions.forEach(r => {
+        const d = Math.hypot(lat - Number(r.lat), lon - Number(r.lon));
+        if (d < bestDist) {
+          bestDist = d;
+          best = r;
+        }
+      });
+      return best.region;
+    }
+
+    function buildSpacedGridHeatmap(map, layerGroup, regions, intensityFactor = 0, metricLabel = "Severity") {
+      if (!map) return layerGroup;
+      if (layerGroup) map.removeLayer(layerGroup);
+
+      const safeRegions = Array.isArray(regions) && regions.length ? regions : DEFAULT_REGIONS;
+      const group = L.layerGroup();
+      const scale = Math.max(0.6, Math.min(1.6, 1 + intensityFactor * 0.035));
+
+      let rowIdx = 0;
+      for (let lat = 20; lat >= 4; lat -= 3.2) {
+        let colIdx = 0;
+        for (let lon = 64; lon <= 93; lon += 4.8) {
+          let wSum = 0;
+          let wTot = 0;
+
+          safeRegions.forEach(r => {
+            const dist = Math.hypot(lat - Number(r.lat), lon - Number(r.lon)) + 2.5;
+            const w = 1 / (dist * dist);
+            const val = Number(r.predicted_spread ?? r.severity_index ?? 65);
+            wSum += val * w;
+            wTot += w;
+          });
+
+          const wave = Math.sin(rowIdx * 1.15 + colIdx * 0.85 + intensityFactor * 0.2) * 14;
+          const rawScore = (wSum / wTot + wave) * scale;
+          const score = Math.max(22, Math.min(98, rawScore));
+          const normT = (score - 22) / (98 - 22);
+          const fill = viridisColor(normT);
+          const radius = Math.max(5.5, Math.min(11.5, 5.5 + normT * 6));
+          const zoneName = nearestRegionName(lat, lon, safeRegions);
+
+          L.circleMarker([lat, lon], {
+            radius: radius + 7,
+            stroke: false,
+            fillColor: fill,
+            fillOpacity: 0.16,
+            interactive: false
+          }).addTo(group);
+
+          const marker = L.circleMarker([lat, lon], {
+            radius,
+            color: fill,
+            fillColor: fill,
+            fillOpacity: 0.9,
+            weight: 1.5
+          });
+
+          marker.bindTooltip(
+            `<strong>BlueEcho — ${zoneName}</strong><br>` +
+            `lat: ${lat.toFixed(1)} | lon: ${lon.toFixed(1)}<br>` +
+            `${metricLabel}: ${score.toFixed(1)}`,
+            {
+              direction: "top",
+              offset: [0, -6],
+              sticky: true,
+              className: "blueecho-tooltip"
+            }
+          );
+
+          marker.bindPopup(
+            `<strong>BlueEcho Telemetry</strong><br>` +
+            `Zone: ${zoneName}<br>` +
+            `Coords: ${lat.toFixed(1)}°N, ${lon.toFixed(1)}°E<br>` +
+            `${metricLabel}: <strong>${score.toFixed(1)}</strong>`
+          );
+
+          marker.on("mouseover", function () {
+            this.setStyle({ radius: radius + 2.2, weight: 2.2, color: "#0f172a" });
+          });
+          marker.on("mouseout", function () {
+            this.setStyle({ radius, weight: 1.5, color: fill });
+          });
+
+          marker.addTo(group);
+          colIdx++;
+        }
+        rowIdx++;
+      }
+
+      const showHeatmap = document.getElementById("toggleHeatmapLayer")?.checked ?? true;
+      if (showHeatmap) group.addTo(map);
+      return group;
+    }
+
+    function buildBasinMarkers(map, layerGroup, regions) {
+      if (!map) return layerGroup;
+      if (layerGroup) map.removeLayer(layerGroup);
+
+      const safeRegions = Array.isArray(regions) && regions.length ? regions : DEFAULT_REGIONS;
+      const group = L.layerGroup();
+
+      safeRegions.forEach(r => {
+        const pin = L.circleMarker([Number(r.lat), Number(r.lon)], {
+          radius: 7,
+          color: "#0f172a",
+          fillColor: "#facc15",
+          fillOpacity: 0.95,
+          weight: 2
+        });
+
+        pin.bindTooltip(
+          `<strong>BlueEcho — ${r.region}</strong><br>Severity: ${r.severity_index} | Spread: ${r.predicted_spread}`,
+          {
+            direction: "top",
+            offset: [0, -6],
+            className: "blueecho-tooltip"
+          }
+        );
+
+        pin.bindPopup(
+          `<strong>BlueEcho — ${r.region}</strong><br>` +
+          `Severity Index: ${r.severity_index}<br>` +
+          `Predicted Spread: ${r.predicted_spread}<br>` +
+          `Action: ${r.mitigation}`
+        );
+
+        pin.addTo(group);
+      });
+
+      const showMarkers = document.getElementById("toggleMarkersLayer")?.checked ?? true;
+      if (showMarkers) group.addTo(map);
+      return group;
+    }
+
+    function toggleMapLayers() {
+      const showHeatmap = document.getElementById("toggleHeatmapLayer")?.checked ?? true;
+      const showMarkers = document.getElementById("toggleMarkersLayer")?.checked ?? true;
+
+      if (analysisMap) {
+        if (analysisGridLayer) {
+          if (showHeatmap && !analysisMap.hasLayer(analysisGridLayer)) analysisGridLayer.addTo(analysisMap);
+          if (!showHeatmap && analysisMap.hasLayer(analysisGridLayer)) analysisMap.removeLayer(analysisGridLayer);
+        }
+        if (analysisMarkersLayer) {
+          if (showMarkers && !analysisMap.hasLayer(analysisMarkersLayer)) analysisMarkersLayer.addTo(analysisMap);
+          if (!showMarkers && analysisMap.hasLayer(analysisMarkersLayer)) analysisMap.removeLayer(analysisMarkersLayer);
+        }
+      }
+    }
+
+    function buildTrendSeries(selectedRegion, selectedYear) {
+      const sourceList = Array.isArray(baseRegions) && baseRegions.length ? baseRegions : DEFAULT_REGIONS;
+      const targetList = selectedRegion === "All"
+        ? sourceList
+        : sourceList.filter(r => r.region === selectedRegion);
+
+      const avgBase = targetList.length
+        ? targetList.reduce((acc, r) => acc + Number(r.severity_index ?? 65), 0) / targetList.length
+        : 65;
+
+      const yearIdx = years.indexOf(String(selectedYear));
+      const shift = yearIdx >= 0 ? (yearIdx - 3.5) * 1.5 : 0;
+      const curveFactors = [0.68, 0.86, 1.0, 0.92, 0.78, 0.63, 0.50, 0.44];
+
+      return curveFactors.map(f => Math.max(20, Math.round(avgBase * f + shift)));
+    }
+
+    function renderTrendChart(seriesData) {
+      const ctx = document.getElementById("severityChart").getContext("2d");
+      if (severityChartInstance) {
+        severityChartInstance.destroy();
+      }
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 300);
+      grad.addColorStop(0, "rgba(239, 68, 68, 0.68)");
+      grad.addColorStop(1, "rgba(127, 29, 29, 0.08)");
+
+      severityChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: years,
+          datasets: [{
+            label: "BlueEcho Severity Index",
+            data: seriesData,
+            borderColor: "#ff2e63",
+            backgroundColor: grad,
+            borderWidth: 2.6,
+            tension: 0.42,
+            fill: true,
+            pointRadius: 4,
+            pointBackgroundColor: "#ff6b8b",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 1.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: "#fda4af", font: { weight: "700" } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#cbd5e1" },
+              grid: { color: "rgba(148, 163, 184, 0.12)" }
+            },
+            y: {
+              ticks: { color: "#cbd5e1" },
+              grid: { color: "rgba(148, 163, 184, 0.12)" }
+            }
+          }
+        }
+      });
+    }
+
+    function updateAnalysisView(extraShift = 0) {
+      const region = document.getElementById("regionSelect").value;
+      const year = document.getElementById("yearSelect").value;
+      renderTrendChart(buildTrendSeries(region, year));
+
+      const sourceList = Array.isArray(baseRegions) && baseRegions.length ? baseRegions : DEFAULT_REGIONS;
+      const filteredRegions = region === "All"
+        ? sourceList
+        : sourceList.filter(r => r.region === region);
+
+      const targetRegions = filteredRegions.length ? filteredRegions : sourceList;
+      const yearOffset = (years.indexOf(String(year)) - 3.5) * 1.8 + detectionHeatmapBoost + extraShift;
+
+      analysisGridLayer = buildSpacedGridHeatmap(
+        analysisMap,
+        analysisGridLayer,
+        targetRegions,
+        yearOffset,
+        `Severity (${year})`
+      );
+      analysisMarkersLayer = buildBasinMarkers(analysisMap, analysisMarkersLayer, targetRegions);
+
+      document.getElementById("analysisCaption").innerText =
+        `BlueEcho Active Basin: ${region === "All" ? "Indian Ocean (All Regions)" : region} | Reference Year: ${year}`;
+    }
+
+    async function initDashboard() {
+      try {
+        const res = await fetch("/api/trends");
+        if (res.ok) {
+          const payload = await res.json();
+          baseRegions = normalizeRegions(payload);
+        } else {
+          baseRegions = DEFAULT_REGIONS;
+        }
+      } catch (_) {
+        baseRegions = DEFAULT_REGIONS;
+      }
+
+      analysisMap = L.map("analysisMap", { zoomControl: true }).setView([13.0, 78.0], 3);
+      L.tileLayer(LIGHT_MAP_TILES, { attribution: LIGHT_MAP_ATTR }).addTo(analysisMap);
+
+      predictionMap = L.map("predictionMap", { zoomControl: true }).setView([13.0, 78.0], 3);
+      L.tileLayer(LIGHT_MAP_TILES, { attribution: LIGHT_MAP_ATTR }).addTo(predictionMap);
+
+      const mitList = document.getElementById("mitigationList");
+      mitList.innerHTML = "";
+      const regionList = Array.isArray(baseRegions) ? baseRegions : DEFAULT_REGIONS;
+      regionList.forEach(r => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>BlueEcho — ${r.region}:</strong> ${r.mitigation}`;
+        mitList.appendChild(li);
+      });
+
+      updateAnalysisView();
+      predictionGridLayer = buildSpacedGridHeatmap(predictionMap, predictionGridLayer, regionList, 2, "Spread (7d)");
+      predictionMarkersLayer = buildBasinMarkers(predictionMap, predictionMarkersLayer, regionList);
+    }
+
+    document.getElementById("imageInput").addEventListener("change", () => {
+      const file = document.getElementById("imageInput").files[0];
+      if (!file) return;
+      const origImg = document.getElementById("originalPreview");
+      const origPlaceholder = document.getElementById("originalPlaceholder");
+      origImg.src = URL.createObjectURL(file);
+      origImg.style.display = "block";
+      origPlaceholder.style.display = "none";
+      document.getElementById("detectOverlayCard").classList.add("hidden");
+    });
+
+    document.getElementById("detectForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("imageInput");
+      if (!fileInput.files.length) return;
+
+      const statusEl = document.getElementById("detectStatus");
+      const imgEl = document.getElementById("detectPreview");
+      const placeholderEl = document.getElementById("detectPlaceholder");
+      const captionEl = document.getElementById("detectCaption");
+      const overlayEl = document.getElementById("detectOverlayCard");
+
+      statusEl.innerText = `BlueEcho running ${detectionMode} via YOLOv8...`;
+
+      const formData = new FormData();
+      formData.append("image", fileInput.files[0]);
+      formData.append("mode", detectionMode.toLowerCase().includes("oil") ? "oil" : "plastic");
+
+      const res = await fetch("/api/detect", { method: "POST", body: formData });
+      const data = await res.json();
+
+      if (data.error) {
+        statusEl.innerText = "BlueEcho Error: " + data.error;
+        overlayEl.classList.add("hidden");
+        return;
+      }
+
+      const uniqueText = Array.isArray(data.unique_labels) && data.unique_labels.length
+        ? data.unique_labels.join(", ")
+        : "None";
+      statusEl.innerText = `BlueEcho ${detectionMode} Complete — Detected ${data.count} object(s) | Classes: ${uniqueText}`;
+
+      imgEl.src = `${data.image_url}?t=${Date.now()}`;
+      imgEl.style.display = "block";
+      placeholderEl.style.display = "none";
+      captionEl.innerText = data.count > 0
+        ? `BlueEcho ${detectionMode}: ${data.count} target(s) flagged`
+        : `BlueEcho ${detectionMode} Active (Baseline Scan)`;
+
+      overlayEl.innerHTML =
+        `✓ BlueEcho ${detectionMode} &nbsp;|&nbsp; ` +
+        `✓ ${data.count} target(s) &nbsp;|&nbsp; ` +
+        `✓ Classes: ${uniqueText}`;
+      overlayEl.classList.remove("hidden");
+
+      detectionHeatmapBoost = Math.min(8, Number(data.count || 0) * 1.5);
+      updateAnalysisView();
+      document.getElementById("xaiText").innerText = `[BlueEcho — ${detectionMode}] ${data.explanation || "Detection completed."}`;
+    });
+
+    async function runPrediction() {
+      const days = Number(document.getElementById("horizonSelect")?.value) || 7;
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ days })
+      });
+      const data = await res.json();
+      const preds = Array.isArray(data.predictions) ? data.predictions : DEFAULT_REGIONS;
+
+      predictionGridLayer = buildSpacedGridHeatmap(predictionMap, predictionGridLayer, preds, days, `Spread (${days}d)`);
+      predictionMarkersLayer = buildBasinMarkers(predictionMap, predictionMarkersLayer, preds);
+
+      const summary = preds
+        .map(p => `${p.region}: ${p.predicted_spread}`)
+        .join(" | ");
+      document.getElementById("predictionSummary").innerText =
+        `BlueEcho ${data.days || days}-day spread forecast — ${summary}`;
+      document.getElementById("xaiText").innerText =
+        `BlueEcho forecast over ${data.days || days} day(s): ${summary}. Higher-score zones warrant earlier boom deployment and patrol routing.`;
+    }
+
+    document.getElementById("videoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("videoInput");
+      if (!input.files.length) return;
+
+      const formData = new FormData();
+      formData.append("video", input.files[0]);
+
+      const res = await fetch("/api/upload-video", { method: "POST", body: formData });
+      const data = await res.json();
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      document.getElementById("ytEmbed").classList.add("hidden");
+      const vid = document.getElementById("awarenessVideo");
+      vid.classList.remove("hidden");
+      vid.src = `${data.video_url}?t=${Date.now()}`;
+      vid.load();
+      vid.play().catch(() => {});
+      document.getElementById("videoCaption").innerText = "BlueEcho Media — Playing uploaded awareness video";
+    });
+
+    initDashboard();
+  </script>
+</body>
+</html>

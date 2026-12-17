@@ -1,0 +1,4 @@
+region,lat,lon,severity_index,predicted_spread,mitigation
+Bay of Bengal,18.0,88.0,78,84,"Deploy floating booms coastal plastic skimmers and port waste traps"
+Arabian Sea,17.5,66.0,65,70,"Increase shipping lane oil-spill patrols and satellite monitoring"
+Indian Ocean South,-12.0,78.0,52,60,"Track surface drift currents and coordinate regional cleanup vessels"
