@@ -17,15 +17,18 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(RESULT_FOLDER, exist_ok=True)
 os.makedirs(MEDIA_FOLDER, exist_ok=True)
 
+ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+ALLOWED_VIDEO_EXTS = {".mp4", ".mov", ".webm", ".avi"}
+
 PLASTIC_MODEL_PATH = os.path.join(MODELS_DIR, "marine_plastic.pt")
 OIL_MODEL_PATH = os.path.join(MODELS_DIR, "oil_spill.pt")
 
 
 def load_yolo_model(custom_path, fallback="yolov8n.pt"):
     if os.path.exists(custom_path):
-        print(f"[SeaTrace] Loaded custom weights: {custom_path}")
+        print(f"[BlueEcho] Loaded custom weights: {custom_path}")
         return YOLO(custom_path)
-    print(f"[SeaTrace] WARNING: Custom weights not found at {custom_path}; falling back to '{fallback}'")
+    print(f"[BlueEcho] WARNING: Custom weights not found at {custom_path}; falling back to '{fallback}'")
     return YOLO(fallback)
 
 
@@ -81,11 +84,15 @@ def api_detect():
     if not file or file.filename == "":
         return jsonify({"error": "Empty filename."}), 400
 
+    ext = os.path.splitext(file.filename)[1].lower() or ".jpg"
+    if ext not in ALLOWED_IMAGE_EXTS:
+        return jsonify({"error": f"Unsupported image format '{ext}'. Use JPG, PNG, or WEBP."}), 400
+
     mode = request.form.get("mode", "plastic").strip().lower()
     if mode == "oil":
         if oil_model is None:
             return jsonify({
-                "error": "oil_spill.pt not found in models/. Place best.pt at models\\oil_spill.pt and restart app.py."
+                "error": "oil_spill.pt not found in models/. Place weights at models\\oil_spill.pt and restart app.py."
             }), 400
         active_model = oil_model
         mode_label = "Oil Spill Segmentation"
@@ -93,7 +100,6 @@ def api_detect():
         active_model = plastic_model
         mode_label = "Plastic Detection"
 
-    ext = os.path.splitext(file.filename)[1].lower() or ".jpg"
     unique_id = uuid.uuid4().hex
     upload_path = os.path.join(UPLOAD_FOLDER, f"{unique_id}{ext}")
     result_filename = f"{unique_id}_out.jpg"
@@ -139,10 +145,15 @@ def api_predict():
 def api_upload_video():
     if "video" not in request.files:
         return jsonify({"error": "No video file provided."}), 400
+
     file = request.files["video"]
     if not file or file.filename == "":
         return jsonify({"error": "Empty filename."}), 400
+
     ext = os.path.splitext(file.filename)[1].lower() or ".mp4"
+    if ext not in ALLOWED_VIDEO_EXTS:
+        return jsonify({"error": f"Unsupported video format '{ext}'. Use MP4, MOV, WEBM, or AVI."}), 400
+
     filename = f"awareness_{uuid.uuid4().hex}{ext}"
     file.save(os.path.join(MEDIA_FOLDER, filename))
     return jsonify({"video_url": f"/static/media/{filename}"})
