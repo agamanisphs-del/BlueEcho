@@ -6,3 +6,6 @@ venv/
 *.egg-info/
 dist/
 build/
+models/*.pt
+static/results/
+static/uploads/
