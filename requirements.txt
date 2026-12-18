@@ -1,11 +1,6 @@
-# BlueEcho — Marine Pollution Intelligence
-
-Flask + Leaflet + Chart.js dashboard for Indian Ocean pollution analysis (2019–2026), spread forecasting, AI Insights, and YOLOv8-based detection.
-
-## Setup
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
+flask
+gunicorn
+ultralytics
+opencv-python-headless
+pandas
+numpy
